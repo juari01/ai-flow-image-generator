@@ -72,9 +72,17 @@ The app reads these values from `.env`:
 GOOGLE_FLOW_ENDPOINT=
 GOOGLE_FLOW_AUTHORIZATION=
 GOOGLE_FLOW_COOKIE=
+GOOGLE_FLOW_CLIENT_DATA=
+GOOGLE_FLOW_RECAPTCHA_TOKEN=
+GOOGLE_FLOW_PROJECT_ID=
+GOOGLE_FLOW_TOOL=PINHOLE
+GOOGLE_FLOW_IMAGE_MODEL=IMAGEN_3_5
+GOOGLE_FLOW_ASPECT_RATIO=IMAGE_ASPECT_RATIO_LANDSCAPE
 ```
 
-These values should stay local and must not be committed to GitHub.
+`GOOGLE_FLOW_ENDPOINT` should follow this pattern: `https://aisandbox-pa.googleapis.com/v1/projects/{projectId}/flowMedia:batchGenerateImages`.
+
+These values should stay in your local `.env` file and must not be committed to GitHub.
 
 If `GOOGLE_FLOW_ENDPOINT` is empty, the app returns mock generated images so the UI can still be tested.
 
@@ -114,3 +122,9 @@ The Google Flow request depends on an authenticated Google session. Cookies or a
 The current implementation includes a mock fallback so the app can still be demonstrated without exposing private Google account credentials.
 
 The final request payload and response parser may need adjustment after inspecting the current Google Flow network request.
+
+During testing, the Laravel backend successfully reached the captured Google Flow endpoint, but Google returned `403 PERMISSION_DENIED` with `reCAPTCHA evaluation failed`.
+
+This suggests the captured request cannot be reliably replayed from a server-side Laravel app using a copied reCAPTCHA token. The token appears to be short-lived and tied to the original browser session, page context, or client fingerprint.
+
+A production-quality integration would need either an official API, a supported OAuth/API-token flow, or a browser automation/session approach that can generate fresh reCAPTCHA context at request time. For this trial implementation, the app keeps a mock fallback so the UI and request pipeline remain demonstrable without exposing private session credentials.

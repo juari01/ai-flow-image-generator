@@ -36,8 +36,11 @@ class FlowImageGenerator
     {
         return array_filter([
             'Authorization' => config('services.google_flow.authorization'),
-            'Cookie' => config('services.google_flow.cookie'),
+            'X-Client-Data' => config('services.google_flow.client_data'),
             'Accept' => 'application/json',
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Origin' => 'https://labs.google',
+            'Referer' => 'https://labs.google/',
         ]);
     }
 

@@ -39,6 +39,7 @@ return [
         'endpoint' => env('GOOGLE_FLOW_ENDPOINT'),
         'authorization' => env('GOOGLE_FLOW_AUTHORIZATION'),
         'cookie' => env('GOOGLE_FLOW_COOKIE'),
+        'client_data' => env('GOOGLE_FLOW_CLIENT_DATA'),
         'recaptcha_token' => env('GOOGLE_FLOW_RECAPTCHA_TOKEN'),
         'project_id' => env('GOOGLE_FLOW_PROJECT_ID'),
         'tool' => env('GOOGLE_FLOW_TOOL', 'PINHOLE'),
