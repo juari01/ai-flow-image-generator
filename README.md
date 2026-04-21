@@ -1,59 +1,116 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AI Flow Image Generator
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple Laravel web app for generating images from a prompt and optional reference images.
 
-## About Laravel
+The app currently supports:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Prompt input
+- Multiple reference image uploads
+- Uploaded image preview
+- Uploaded reference image display after submit
+- Mock generated image results
+- Configurable Google Flow backend request placeholders
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2+
+- Composer
+- Laravel
 
-## Learning Laravel
+## Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Clone the repository:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/juari01/ai-flow-image-generator.git
+cd ai-flow-image-generator
+```
 
-## Laravel Sponsors
+Install PHP dependencies:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+```
 
-### Premium Partners
+Copy the environment file:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+cp .env.example .env
+```
 
-## Contributing
+Generate the app key:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan key:generate
+```
 
-## Code of Conduct
+Create the public storage link:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan storage:link
+```
 
-## Security Vulnerabilities
+Start the local server:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan serve
+```
 
-## License
+Open:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```text
+http://127.0.0.1:8000
+```
+
+## Google Flow Configuration
+
+Google Flow does not provide a normal public API for this use case, so the backend request must be captured from a logged-in browser session and configured locally.
+
+The app reads these values from `.env`:
+
+```env
+GOOGLE_FLOW_ENDPOINT=
+GOOGLE_FLOW_AUTHORIZATION=
+GOOGLE_FLOW_COOKIE=
+```
+
+These values should stay local and must not be committed to GitHub.
+
+If `GOOGLE_FLOW_ENDPOINT` is empty, the app returns mock generated images so the UI can still be tested.
+
+## How The App Works
+
+The Laravel route `/` displays the image generation form.
+
+When the user submits the form, `/generate` validates the prompt and uploaded images. Uploaded reference images are stored in Laravel public storage.
+
+The controller then calls `FlowImageGenerator`, which is responsible for image generation. If Google Flow configuration is missing, it returns mock image URLs. If configuration exists, it sends an HTTP request to the configured Google Flow backend endpoint.
+
+## Reverse Engineering Notes
+
+To connect the real Google Flow backend request, I would use browser DevTools:
+
+1. Log in to Google Flow in Chrome.
+2. Open DevTools and go to the Network tab.
+3. Generate an image normally in Google Flow.
+4. Filter requests by `fetch` or `xhr`.
+5. Identify the request responsible for image generation.
+6. Copy the request endpoint, method, headers, cookies, and payload.
+7. Recreate that request in Laravel using `Http::withHeaders()->post()`.
+8. Inspect the response and update `extractImageUrls()` to return the generated image URLs.
+
+Tools used:
+
+- Chrome DevTools Network tab
+- Laravel HTTP client
+- Laravel validation
+- Laravel storage
+- Git
+
+## Limitations
+
+The Google Flow request depends on an authenticated Google session. Cookies or authorization headers can expire and may need to be captured again.
+
+The current implementation includes a mock fallback so the app can still be demonstrated without exposing private Google account credentials.
+
+The final request payload and response parser may need adjustment after inspecting the current Google Flow network request.
