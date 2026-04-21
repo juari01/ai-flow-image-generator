@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FlowImageGenerator;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 class FlowController extends Controller
@@ -11,7 +12,7 @@ class FlowController extends Controller
         return view('flow.index');
     }
 
-public function generate(Request $request): View
+public function generate(Request $request, FlowImageGenerator $generatordkjfkdjsf): View
 {
     $validated = $request->validate([
         'prompt' => ['required', 'string', 'max:2000'],
@@ -32,11 +33,12 @@ public function generate(Request $request): View
     return view('flow.index', [
         'prompt' => $validated['prompt'],
         'referenceImages' => $referenceImages,
-        'generatedImages' => [
-            'https://picsum.photos/seed/flow-1/512/512',
-            'https://picsum.photos/seed/flow-2/512/512',
-        ],
-    ]);
+        'generatedImages' => $generatordkjfkdjsf->generate(
+                $validated['prompt'],
+                $referenceImages
+            ),
+
+        ]);
 }
 
 }
