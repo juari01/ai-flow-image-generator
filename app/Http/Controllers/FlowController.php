@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Services\FlowImageGenerator;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 class FlowController extends Controller
 {
     public function index()
@@ -12,7 +14,7 @@ class FlowController extends Controller
         return view('flow.index');
     }
 
-public function generate(Request $request, FlowImageGenerator $generator): View
+public function generate(Request $request, FlowImageGenerator $generator): View|RedirectResponse
 {
     $validated = $request->validate([
         'prompt' => ['required', 'string', 'max:2000'],
@@ -30,15 +32,27 @@ public function generate(Request $request, FlowImageGenerator $generator): View
         }
     }
 
-    return view('flow.index', [
-        'prompt' => $validated['prompt'],
-        'referenceImages' => $referenceImages,
-        'generatedImages' => $generator->generate(
+    try {
+    $generatedImages = $generator->generate(
                 $validated['prompt'],
                 $referenceImages
-            ),
+            );
+        } catch (Throwable $exception) {
+            report($exception);
 
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'generation' => 'Image generation failed. Please check the Flow API configuration and try again.',
+                ]);
+        }
+
+        return view('flow.index', [
+            'prompt' => $validated['prompt'],
+            'referenceImages' => $referenceImages,
+            'generatedImages' => $generatedImages,
         ]);
-}
+
+    }
 
 }

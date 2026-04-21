@@ -130,6 +130,10 @@
             background: #fff;
         }
 
+        .form-actions {
+            margin-top: 20px;
+        }
+        
     </style>
 </head>
 <body>
@@ -172,9 +176,17 @@
                     @error('images.*')
                         <p class="error">{{ $message }}</p>
                     @enderror
+
                 </div>
 
-                <button type="submit">Generate Image</button>
+                @error('generation')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+                
+                <div class="form-actions">
+                    <button type="submit">Generate Image</button>
+                </div>
+
             </form>
         </section>
 
