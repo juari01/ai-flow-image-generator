@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'google_flow' => [
+        'endpoint' => env('GOOGLE_FLOW_ENDPOINT'),
+        'authorization' => env('GOOGLE_FLOW_AUTHORIZATION'),
+        'cookie' => env('GOOGLE_FLOW_COOKIE'),
+    ],
+
 ];
