@@ -12,7 +12,7 @@ class FlowController extends Controller
         return view('flow.index');
     }
 
-public function generate(Request $request, FlowImageGenerator $generatordkjfkdjsf): View
+public function generate(Request $request, FlowImageGenerator $generator): View
 {
     $validated = $request->validate([
         'prompt' => ['required', 'string', 'max:2000'],
@@ -33,7 +33,7 @@ public function generate(Request $request, FlowImageGenerator $generatordkjfkdjs
     return view('flow.index', [
         'prompt' => $validated['prompt'],
         'referenceImages' => $referenceImages,
-        'generatedImages' => $generatordkjfkdjsf->generate(
+        'generatedImages' => $generator->generate(
                 $validated['prompt'],
                 $referenceImages
             ),
