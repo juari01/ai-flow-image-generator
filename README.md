@@ -115,6 +115,10 @@ Tools used:
 - Laravel storage
 - Git
 
+## Architecture & Workflow Answers
+
+Part 2 answers are available in [`docs/architecture-workflow-answers.md`](docs/architecture-workflow-answers.md).
+
 ## Limitations
 
 The Google Flow request depends on an authenticated Google session. Cookies or authorization headers can expire and may need to be captured again.
