@@ -21,10 +21,8 @@ class FlowImageGenerator
 
         $response = Http::timeout(120)
             ->withHeaders($this->headers())
-            ->post($endpoint, [
-                'prompt' => $prompt,
-                'reference_images' => $referenceImages,
-            ]);
+            ->post($endpoint, $this->payload($prompt));
+
 
         $response->throw();
 
@@ -43,6 +41,45 @@ class FlowImageGenerator
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(string $prompt): array
+    {
+        $clientContext = [
+            'recaptchaContext' => [
+                'token' => config('services.google_flow.recaptcha_token'),
+                'applicationType' => 'RECAPTCHA_APPLICATION_TYPE_WEB',
+            ],
+            'projectId' => config('services.google_flow.project_id'),
+            'tool' => config('services.google_flow.tool'),
+            'sessionId' => ';' . now()->timestamp,
+        ];
+
+        return [
+            'clientContext' => $clientContext,
+            'mediaGenerationContext' => [
+                'batchId' => (string) str()->uuid(),
+            ],
+            'useNewMedia' => true,
+            'requests' => [
+                [
+                    'clientContext' => $clientContext,
+                    'imageModelName' => config('services.google_flow.image_model'),
+                    'imageAspectRatio' => config('services.google_flow.aspect_ratio'),
+                    'structuredPrompt' => [
+                        'parts' => [
+                            [
+                                'text' => $prompt,
+                            ],
+                        ],
+                    ],
+                    'seed' => random_int(100000, 999999),
+                    'imageInputs' => [],
+                ],
+            ],
+        ];
+    }
     /**
      * @param array<string, mixed>|null $payload
      *

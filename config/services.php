@@ -39,6 +39,11 @@ return [
         'endpoint' => env('GOOGLE_FLOW_ENDPOINT'),
         'authorization' => env('GOOGLE_FLOW_AUTHORIZATION'),
         'cookie' => env('GOOGLE_FLOW_COOKIE'),
+        'recaptcha_token' => env('GOOGLE_FLOW_RECAPTCHA_TOKEN'),
+        'project_id' => env('GOOGLE_FLOW_PROJECT_ID'),
+        'tool' => env('GOOGLE_FLOW_TOOL', 'PINHOLE'),
+        'image_model' => env('GOOGLE_FLOW_IMAGE_MODEL', 'IMAGEN_3_5'),
+        'aspect_ratio' => env('GOOGLE_FLOW_ASPECT_RATIO', 'IMAGE_ASPECT_RATIO_LANDSCAPE'),
     ],
 
 ];
